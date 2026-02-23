@@ -1,0 +1,12 @@
+services:
+  mongo:
+    image: mongo:latest
+    container_name: creatorConnect_PEP
+    ports:
+      - "27018:27017"
+    environment:
+      MONGO_INITDB_DATABASE: creatorConnect_PEP
+    volumes:
+      - creatorConnect_data:/data/db
+volumes:
+  creatorConnect_data:
