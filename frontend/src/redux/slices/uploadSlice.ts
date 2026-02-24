@@ -12,6 +12,8 @@ export interface UploadedImage {
     title: string;
     description: string;
     uploadedAt: string;
+    publisherId: string;
+    publisherName: string;
 }
 
 export interface UploadState {
@@ -48,6 +50,8 @@ export const fetchImagesAsync = createAsyncThunk(
                     title: img.title,
                     description: img.description,
                     uploadedAt: img.uploadedAt,
+                    publisherId: img.publisherId || '',
+                    publisherName: img.publisherName || 'Unknown',
                 }));
                 return fetchedImages;
             } else {
@@ -65,7 +69,13 @@ export const fetchImagesAsync = createAsyncThunk(
 export const uploadImageAsync = createAsyncThunk(
     'upload/uploadImage',
     async (
-        { file, title, description }: { file: File; title: string; description: string },
+        { file, title, description, publisherId, publisherName }: { 
+            file: File; 
+            title: string; 
+            description: string;
+            publisherId: string;
+            publisherName: string;
+        },
         { rejectWithValue, dispatch }
     ) => {
         try {
@@ -73,6 +83,8 @@ export const uploadImageAsync = createAsyncThunk(
             formData.append('picture', file);
             formData.append('title', title);
             formData.append('description', description);
+            formData.append('publisherId', publisherId);
+            formData.append('publisherName', publisherName);
 
             const response = await api.post('/upload', formData, {
                 headers: {

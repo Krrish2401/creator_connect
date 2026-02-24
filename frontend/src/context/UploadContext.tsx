@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { api } from '../api/axios';
+import { useChat } from './ChatContext';
 
 interface UploadedImage {
     id: string;
@@ -11,6 +12,8 @@ interface UploadedImage {
     title: string;
     description: string;
     uploadedAt: Date;
+    publisherId: string;
+    publisherName: string;
 }
 
 interface UploadContextType {
@@ -27,6 +30,7 @@ export const UploadProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     const [images, setImages] = useState<UploadedImage[]>([]);
     const [isUploading, setIsUploading] = useState(false);
     const [uploadError, setUploadError] = useState<string | null>(null);
+    const { currentUserId, currentUsername } = useChat();
 
     const fetchImages = async () => {
         try {
@@ -42,6 +46,8 @@ export const UploadProvider: React.FC<{ children: ReactNode }> = ({ children }) 
                     title: img.title,
                     description: img.description,
                     uploadedAt: new Date(img.uploadedAt),
+                    publisherId: img.publisherId || '',
+                    publisherName: img.publisherName || 'Unknown',
                 }));
                 setImages(fetchedImages);
             }
@@ -63,6 +69,8 @@ export const UploadProvider: React.FC<{ children: ReactNode }> = ({ children }) 
             formData.append('picture', file);
             formData.append('title', title);
             formData.append('description', description);
+            formData.append('publisherId', currentUserId);
+            formData.append('publisherName', currentUsername || `User${currentUserId.slice(0, 4)}`);
 
             const response = await api.post('/upload', formData, {
                 headers: {

@@ -27,4 +27,6 @@ export interface ImageMetadata {
     title: string;
     description: string;
     uploadedAt: string;
+    publisherId: string;
+    publisherName: string;
 }

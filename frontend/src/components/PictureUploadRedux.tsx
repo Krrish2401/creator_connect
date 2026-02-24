@@ -1,5 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
+import { useChat } from '../context/ChatContext';
 import {
     uploadImageAsync,
     selectIsUploading,
@@ -7,32 +8,18 @@ import {
     clearUploadError
 } from '../redux/slices/uploadSlice';
 
-/**
- * Redux-based Picture Upload Component
- * 
- * Tutorial: This component demonstrates Redux state management
- * Compare with PictureUpload.tsx which uses Context API
- * 
- * Key Redux concepts shown:
- * 1. useAppDispatch - to dispatch actions
- * 2. useAppSelector - to read state from the store
- * 3. Async thunks - for handling async operations (uploadImageAsync)
- * 4. Selectors - clean way to access specific state (selectIsUploading, etc.)
- */
 export const PictureUploadRedux: React.FC = () => {
-    // Redux hooks - get state and dispatch
     const dispatch = useAppDispatch();
     const isUploading = useAppSelector(selectIsUploading);
     const uploadError = useAppSelector(selectUploadError);
+    const { currentUserId, currentUsername } = useChat();
 
-    // Local component state (not in Redux - only UI state)
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [preview, setPreview] = useState<string | null>(null);
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
 
-    // Clear error when component unmounts
     useEffect(() => {
         return () => {
             dispatch(clearUploadError());
@@ -44,7 +31,6 @@ export const PictureUploadRedux: React.FC = () => {
         if (file) {
             setSelectedFile(file);
             
-            // Create preview
             const reader = new FileReader();
             reader.onloadend = () => {
                 setPreview(reader.result as string);
@@ -55,14 +41,17 @@ export const PictureUploadRedux: React.FC = () => {
 
     const handleUpload = async () => {
         if (selectedFile && title && description) {
-            // Dispatch async thunk - Redux will handle the loading states
             const result = await dispatch(
-                uploadImageAsync({ file: selectedFile, title, description })
+                uploadImageAsync({ 
+                    file: selectedFile, 
+                    title, 
+                    description,
+                    publisherId: currentUserId,
+                    publisherName: currentUsername || `User${currentUserId.slice(0, 4)}`
+                })
             );
             
-            // Only reset form if upload was successful
             if (uploadImageAsync.fulfilled.match(result)) {
-                // Reset form
                 setSelectedFile(null);
                 setPreview(null);
                 setTitle('');
@@ -86,12 +75,8 @@ export const PictureUploadRedux: React.FC = () => {
     };
 
     return (
-        <div className="upload-container redux-component">
-            <h2>📷 Upload Picture (Redux)</h2>
-            <div className="tech-badge">Using Redux Toolkit</div>
-            
-            <div className="upload-form">
-                <div className="file-input-wrapper">
+        <div className="upload-container">
+            <div className="upload-form">\n                <div className="file-input-wrapper">
                     <input
                         ref={fileInputRef}
                         type="file"
@@ -108,7 +93,7 @@ export const PictureUploadRedux: React.FC = () => {
                 {selectedFile && (
                     <>
                         <div className="form-group">
-                            <label htmlFor="title-redux">Title *</label>
+                            <label htmlFor="title-redux">Title</label>
                             <input
                                 type="text"
                                 id="title-redux"
@@ -121,7 +106,7 @@ export const PictureUploadRedux: React.FC = () => {
                         </div>
 
                         <div className="form-group">
-                            <label htmlFor="description-redux">Description *</label>
+                            <label htmlFor="description-redux">Description</label>
                             <textarea
                                 id="description-redux"
                                 value={description}
@@ -137,21 +122,13 @@ export const PictureUploadRedux: React.FC = () => {
 
                 {preview && (
                     <div className="preview-container">
-                        <h3>Preview:</h3>
-                        <img src={preview} alt="Preview" className="preview-image" />
-                        <p className="file-info">{selectedFile?.name}</p>
+                        <img src={preview} alt="Preview" className="image-preview" />
                     </div>
                 )}
 
                 {uploadError && (
                     <div className="error-message">
-                        ❌ {uploadError}
-                    </div>
-                )}
-
-                {isUploading && (
-                    <div className="uploading-message">
-                        ⏳ Uploading...
+                        {uploadError}
                     </div>
                 )}
 
@@ -173,17 +150,6 @@ export const PictureUploadRedux: React.FC = () => {
                         </button>
                     </div>
                 )}
-            </div>
-
-            {/* Tutorial info */}
-            <div className="tutorial-note">
-                <strong>Redux Pattern:</strong>
-                <ul>
-                    <li>📦 State stored in Redux store (centralized)</li>
-                    <li>🎯 Dispatch actions: <code>dispatch(uploadImageAsync(...))</code></li>
-                    <li>📊 Select state: <code>useAppSelector(selectIsUploading)</code></li>
-                    <li>🔄 Async handled by thunks automatically</li>
-                </ul>
             </div>
         </div>
     );

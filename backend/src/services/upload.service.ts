@@ -1,6 +1,6 @@
 import type { UploadResult, ImageMetadata } from '../types/upload.types';
-import { existsSync, mkdirSync } from 'fs';
-import { join } from 'path';
+import { existsSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
 
 class UploadService {
     private uploadDir = join(process.cwd(), 'uploads');
@@ -10,12 +10,14 @@ class UploadService {
         if (!existsSync(this.uploadDir)) {
             mkdirSync(this.uploadDir, { recursive: true });
         }
+    }
+    
+    async init(){
         if (!existsSync(this.metadataFile)) {
             Bun.write(this.metadataFile, JSON.stringify([]));
         }
     }
-
-    async saveFile(file: File, title: string, description: string): Promise<UploadResult> {
+    async saveFile(file: File, title: string, description: string, publisherId: string, publisherName: string): Promise<UploadResult> {
         try {
             if (!file) {
                 return {
@@ -28,6 +30,13 @@ class UploadService {
                 return {
                     success: false,
                     error: 'Title and description are required'
+                };
+            }
+
+            if (!publisherId || !publisherName) {
+                return {
+                    success: false,
+                    error: 'Publisher information is required'
                 };
             }
 
@@ -65,7 +74,9 @@ class UploadService {
                 url: `/uploads/${filename}`,
                 title,
                 description,
-                uploadedAt: new Date().toISOString()
+                uploadedAt: new Date().toISOString(),
+                publisherId,
+                publisherName
             };
 
             await this.saveMetadata(metadata);
@@ -117,3 +128,4 @@ class UploadService {
 }
 
 export const uploadService = new UploadService();
+await uploadService.init();

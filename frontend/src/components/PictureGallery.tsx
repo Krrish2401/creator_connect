@@ -1,13 +1,14 @@
 import React from 'react';
 import { useUpload } from '../context/UploadContext';
+import { useChat } from '../context/ChatContext';
 
 export const PictureGallery: React.FC = () => {
     const { images } = useUpload();
+    const { openChatWith, currentUserId } = useChat();
 
     if (images.length === 0) {
         return (
             <div className="gallery-container">
-                <h2>🖼️ Uploaded Pictures</h2>
                 <p className="empty-message">No images uploaded yet</p>
             </div>
         );
@@ -15,7 +16,6 @@ export const PictureGallery: React.FC = () => {
 
     return (
         <div className="gallery-container">
-            <h2>🖼️ Uploaded Pictures</h2>
             <div className="gallery-grid">
                 {images.map((image) => (
                     <div key={image.id} className="gallery-item">
@@ -23,11 +23,15 @@ export const PictureGallery: React.FC = () => {
                         <div className="gallery-item-info">
                             <h3 className="image-title">{image.title}</h3>
                             <p className="image-description">{image.description}</p>
-                            <p className="filename">{image.originalName}</p>
-                            <p className="file-size">{(image.size / 1024).toFixed(2)} KB</p>
-                            <p className="upload-time">
-                                {new Date(image.uploadedAt).toLocaleString()}
-                            </p>
+                            <p className="publisher-name">By: {image.publisherName}</p>
+                            {image.publisherId !== currentUserId && (
+                                <button 
+                                    className="message-btn"
+                                    onClick={() => openChatWith(image.publisherId, image.publisherName)}
+                                >
+                                    💬 Message
+                                </button>
+                            )}
                         </div>
                     </div>
                 ))}
